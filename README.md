@@ -46,3 +46,8 @@ PDF / Text Resume
    ├─► interview_agent.py  (Targeted gap questions & single-row reply re-evaluation)
    ├─► fairness_audit.py   (Counterfactual proxy swap & drift report)
    └─► scorer.py           (Single source of truth for points, knockouts & overrides)
+   ## License & Usage
+
+© 2026 Saamarth Pratap Singh. All rights reserved.
+
+This repository is public for portfolio review and demonstration purposes only. Copying, redistributing, or deploying this codebase without explicit permission is prohibited.

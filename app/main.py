@@ -60,7 +60,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="ProofScreen API", version="0.8.0", lifespan=lifespan)
-
+from app.crawler_guard import register_crawler_guard
+register_crawler_guard(app)
 
 class CriterionInput(BaseModel):
     name: str
