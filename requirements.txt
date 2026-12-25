@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+sqlalchemy>=2.0
+pypdf
+pydantic
+python-dotenv
+python-multipart
+google-genai>=2.3.0
+pytest

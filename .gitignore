@@ -1,0 +1,18 @@
+# Secrets
+.env
+
+# Python / Virtualenv
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Local SQLite database
+*.db
+*.sqlite3
+
+# IDE / OS
+.vscode/
+.DS_Store
+Thumbs.db
