@@ -1,0 +1,217 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Handshake Card</title>
+  <meta name="theme-color" content="#0A0A0D" />
+  <style>
+    :root {
+      --bg: #07070A;
+      --surface: #14141B;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --accent: #4ADE80;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100svh;
+      background: radial-gradient(circle at 50% 0%, #161822 0%, var(--bg) 62%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      overflow-x: hidden;
+    }
+    .stage { width: 100%; max-width: 370px; perspective: 1100px; }
+    .card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.586 / 1;
+      border-radius: 22px;
+      padding: 22px;
+      background: linear-gradient(145deg, #1E202B 0%, #111218 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .card.theme-light {
+      background: linear-gradient(145deg, #F8FAFC 0%, #E2E8F0 100%);
+      color: #0F172A;
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    .card.theme-emerald {
+      background: linear-gradient(145deg, #0E2F23 0%, #071913 100%);
+      border-color: rgba(74, 222, 128, 0.28);
+    }
+    .glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255,255,255,0.22), transparent 55%);
+      mix-blend-mode: overlay;
+      opacity: 0.7;
+    }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: relative; z-index: 2; }
+    .avatar {
+      width: 52px; height: 52px; border-radius: 14px; object-fit: cover;
+      border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08);
+      display: grid; place-items: center; font-weight: 700; font-size: 20px;
+    }
+    .badge {
+      font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.1);
+      color: inherit; opacity: 0.85; backdrop-filter: blur(8px);
+    }
+    .identity { position: relative; z-index: 2; }
+    .name { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+    .role { font-size: 13px; opacity: 0.75; margin-top: 3px; }
+    .handle { font-size: 12px; color: var(--accent); margin-top: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .card.theme-light .handle { color: #059669; }
+    .actions { width: 100%; max-width: 370px; margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn {
+      appearance: none; border: 1px solid rgba(255,255,255,0.12); background: var(--surface);
+      color: var(--text); border-radius: 14px; padding: 13px 14px; font-size: 14px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none; transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { grid-column: 1 / -1; background: #F8FAFC; color: #09090B; border-color: transparent; }
+    .links { width: 100%; max-width: 370px; margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .link-row {
+      display: flex; align-items: center; justify-content: space-between; padding: 12px 14px;
+      border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      color: var(--text); text-decoration: none; font-size: 13px;
+    }
+    .link-row span:last-child { color: var(--muted); }
+    .footer { margin-top: 22px; font-size: 11px; color: var(--muted); letter-spacing: 0.04em; }
+    .toast {
+      position: fixed; bottom: 24px; padding: 10px 16px; border-radius: 999px;
+      background: #F8FAFC; color: #09090B; font-size: 13px; font-weight: 600;
+      opacity: 0; transform: translateY(10px); transition: all 0.2s ease; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="card" id="card">
+      <div class="glare" id="glare"></div>
+      <div class="top">
+        <div class="avatar" id="avatar">HS</div>
+        <div class="badge" id="badge">Direct Card</div>
+      </div>
+      <div class="identity">
+        <div class="name" id="name">Handshake Card</div>
+        <div class="role" id="role">Tap Save Contact below</div>
+        <div class="handle" id="handle">@handshake</div>
+      </div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" id="saveVcf">Save Contact (.vcf)</button>
+    <button class="btn" id="copyHandle">Copy Handle</button>
+    <button class="btn" id="copyLink">Copy Link</button>
+  </div>
+  <div class="links" id="links"></div>
+  <div class="footer">Shared via Handshake · Zero-install web card</div>
+  <div class="toast" id="toast">Copied</div>
+  <script>
+    const defaultData = {
+      n: "Saamarth Pratap Singh",
+      r: "CS (IoT) · Chandigarh University",
+      h: "@saamarthpratapsingh",
+      p: "", e: "",
+      u: "https://saamarthpratapsingh.github.io",
+      t: "dark", b: "Handshake"
+    };
+    function decodeFragment() {
+      const match = (location.hash || "").match(/hs=([^&]+)/);
+      if (!match) return defaultData;
+      try {
+        const b64 = match[1].replace(/-/g, "+").replace(/_/g, "/");
+        const padded = b64 + "===".slice((b64.length + 3) % 4);
+        const json = decodeURIComponent(escape(atob(padded)));
+        return { ...defaultData, ...JSON.parse(json) };
+      } catch { return defaultData; }
+    }
+    const data = decodeFragment();
+    const card = document.getElementById("card");
+    if (data.t === "light") card.classList.add("theme-light");
+    if (data.t === "emerald") card.classList.add("theme-emerald");
+    document.getElementById("name").textContent = data.n || "Unknown";
+    document.getElementById("role").textContent = data.r || "";
+    document.getElementById("handle").textContent = data.h || "";
+    document.getElementById("badge").textContent = data.b || "Handshake";
+    const avatarEl = document.getElementById("avatar");
+    if (data.a) {
+      const img = document.createElement("img");
+      img.src = data.a; img.className = "avatar";
+      avatarEl.replaceWith(img);
+    } else {
+      avatarEl.textContent = (data.n || "HS").split(" ").map(s => s[0]).join("").slice(0, 2).toUpperCase();
+    }
+    const linksEl = document.getElementById("links");
+    const addLink = (label, href) => {
+      if (!href) return;
+      const a = document.createElement("a");
+      a.className = "link-row"; a.href = href; a.target = "_blank"; a.rel = "noopener";
+      a.innerHTML = `<span>${label}</span><span>↗</span>`;
+      linksEl.appendChild(a);
+    };
+    addLink("Portfolio / Website", data.u);
+    if (data.p) addLink("Call " + data.p, "tel:" + data.p);
+    if (data.e) addLink("Email " + data.e, "mailto:" + data.e);
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg; t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1600);
+    }
+    document.getElementById("saveVcf").addEventListener("click", () => {
+      const lines = [
+        "BEGIN:VCARD", "VERSION:3.0",
+        `FN:${data.n || ""}`,
+        data.r ? `TITLE:${data.r}` : "",
+        data.p ? `TEL;TYPE=CELL:${data.p}` : "",
+        data.e ? `EMAIL:${data.e}` : "",
+        data.u ? `URL:${data.u}` : "",
+        data.h ? `NOTE:Handle: ${data.h}` : "",
+        "END:VCARD"
+      ].filter(Boolean).join("\r\n");
+      const blob = new Blob([lines], { type: "text/vcard" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${(data.n || "contact").toLowerCase().replace(/\s+/g, "_")}.vcf`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    document.getElementById("copyHandle").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(data.h || "");
+      showToast("Handle copied");
+    });
+    document.getElementById("copyLink").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(location.href);
+      showToast("Link copied");
+    });
+    const setTilt = (clientX, clientY) => {
+      const r = card.getBoundingClientRect();
+      const x = (clientX - r.left) / r.width;
+      const y = (clientY - r.top) / r.height;
+      card.style.transform = `rotateX(${(0.5 - y) * 12}deg) rotateY(${(x - 0.5) * 14}deg)`;
+      card.style.setProperty("--mx", `${x * 100}%`);
+      card.style.setProperty("--my", `${y * 100}%`);
+    };
+    card.addEventListener("pointermove", e => setTilt(e.clientX, e.clientY));
+    card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+  </script>
+</body>
+</html>
